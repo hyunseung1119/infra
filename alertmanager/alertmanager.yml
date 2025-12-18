@@ -1,0 +1,37 @@
+global:
+  resolve_timeout: 5m
+  smtp_from: 'iot-monitoring@pmis-lab.com'
+  smtp_smarthost: 'smtp.gmail.com:587'
+  smtp_auth_username: 'dnclgk9@gmail.com'  # Gmail 사용 시
+  smtp_auth_password: 'gustmd0307!!'      # Gmail 앱 비밀번호
+  smtp_require_tls: true
+
+route:
+  group_by: ['alertname', 'sensor_id']
+  group_wait: 10s
+  group_interval: 10s
+  repeat_interval: 1h
+  receiver: 'email-notifications'
+
+receivers:
+  - name: 'email-notifications'
+    email_configs:
+      - to: 'dnclgk9@p6ix.co.kr'
+        headers:
+          Subject: '🚨 [IoT 센서 알림] {{ .GroupLabels.alertname }}'
+        html: |
+          <h2>IoT 센서 알림</h2>
+          <p><strong>알림 이름:</strong> {{ .GroupLabels.alertname }}</p>
+          <p><strong>센서 ID:</strong> {{ .GroupLabels.sensor_id }}</p>
+          <p><strong>심각도:</strong> {{ .CommonLabels.severity }}</p>
+          <p><strong>설명:</strong> {{ .CommonAnnotations.description }}</p>
+          <p><strong>발생 시각:</strong> {{ .StartsAt }}</p>
+          <hr>
+          <p><a href="http://localhost:9090/alerts">Prometheus 알림 확인</a></p>
+
+inhibit_rules:
+  - source_match:
+      severity: 'critical'
+    target_match:
+      severity: 'warning'
+    equal: ['alertname', 'sensor_id']

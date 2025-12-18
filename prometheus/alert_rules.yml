@@ -1,0 +1,86 @@
+groups:
+  - name: iot_sensor_alerts
+    interval: 10s
+    rules:
+      # 온도 임계값 알림
+      - alert: HighTemperature
+        expr: iot_temperature_celsius > 30
+        for: 30s
+        labels:
+          severity: warning
+          sensor_id: '{{ $labels.sensor_id }}'
+        annotations:
+          summary: "높은 온도 감지"
+          description: "센서 {{ $labels.sensor_id }}의 온도가 {{ $value }}°C로 30°C를 초과했습니다."
+
+      - alert: CriticalHighTemperature
+        expr: iot_temperature_celsius > 33
+        for: 30s
+        labels:
+          severity: critical
+          sensor_id: '{{ $labels.sensor_id }}'
+        annotations:
+          summary: "위험: 매우 높은 온도"
+          description: "센서 {{ $labels.sensor_id }}의 온도가 {{ $value }}°C로 위험 수준입니다!"
+
+      - alert: LowTemperature
+        expr: iot_temperature_celsius < 18
+        for: 30s
+        labels:
+          severity: warning
+          sensor_id: '{{ $labels.sensor_id }}'
+        annotations:
+          summary: "낮은 온도 감지"
+          description: "센서 {{ $labels.sensor_id }}의 온도가 {{ $value }}°C로 18°C 미만입니다."
+
+      # 습도 임계값 알림
+      - alert: HighHumidity
+        expr: iot_humidity_percent > 75
+        for: 30s
+        labels:
+          severity: warning
+          sensor_id: '{{ $labels.sensor_id }}'
+        annotations:
+          summary: "높은 습도 감지"
+          description: "센서 {{ $labels.sensor_id }}의 습도가 {{ $value }}%로 75%를 초과했습니다."
+
+      - alert: LowHumidity
+        expr: iot_humidity_percent < 35
+        for: 30s
+        labels:
+          severity: warning
+          sensor_id: '{{ $labels.sensor_id }}'
+        annotations:
+          summary: "낮은 습도 감지"
+          description: "센서 {{ $labels.sensor_id }}의 습도가 {{ $value }}%로 35% 미만입니다."
+
+      # 압력 임계값 알림
+      - alert: HighPressure
+        expr: iot_pressure_hpa > 1025
+        for: 30s
+        labels:
+          severity: warning
+          sensor_id: '{{ $labels.sensor_id }}'
+        annotations:
+          summary: "높은 기압 감지"
+          description: "센서 {{ $labels.sensor_id }}의 기압이 {{ $value }} hPa로 1025 hPa를 초과했습니다."
+
+      - alert: LowPressure
+        expr: iot_pressure_hpa < 985
+        for: 30s
+        labels:
+          severity: warning
+          sensor_id: '{{ $labels.sensor_id }}'
+        annotations:
+          summary: "낮은 기압 감지"
+          description: "센서 {{ $labels.sensor_id }}의 기압이 {{ $value }} hPa로 985 hPa 미만입니다."
+
+      # 센서 연결 끊김 알림
+      - alert: SensorDisconnected
+        expr: absent(iot_temperature_celsius)
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "센서 연결 끊김"
+          description: "IoT 센서로부터 데이터를 1분 이상 수신하지 못했습니다."

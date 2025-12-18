@@ -1,0 +1,25 @@
+global:
+  scrape_interval: 2s
+  evaluation_interval: 10s
+
+# Alertmanager 설정
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - alertmanager:9093
+
+# 알림 규칙 파일
+rule_files:
+  - '/etc/prometheus/alert_rules.yml'
+
+scrape_configs:
+  - job_name: "django"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["backend:8000"]
+  
+  - job_name: "consumer"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["consumer:8001"]
